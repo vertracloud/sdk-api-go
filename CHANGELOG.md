@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/vertracloud/sdk-api-go/compare/v0.5.0...v0.5.1) (2026-12-03)
+
+
+### Features
+
+* **vertracloud:** read region moves of apps and databases ([f5f211b](https://github.com/vertracloud/sdk-api-go/commit/f5f211b17e54d9d2c94988c032cd806dea1ea62e))
+
 ## [0.5.0](https://github.com/vertracloud/sdk-api-go/compare/v0.4.5...v0.5.0) (2026-11-27)
 
 
