@@ -63,6 +63,18 @@ const (
 	// Regions and nodes.
 	ErrCodeRegionNotAvailable = "REGION_NOT_AVAILABLE" // 400
 
+	// Region moves. The first five are move reasons; MOVE_NOT_FOUND is the 404 of Moves().Get.
+	ErrCodeMoveFailed            = "MOVE_FAILED"
+	ErrCodeMoveTargetUnavailable = "MOVE_TARGET_UNAVAILABLE"
+	ErrCodeMoveStartFailed       = "MOVE_START_FAILED"
+	ErrCodeMoveTimeout           = "MOVE_TIMEOUT"
+	ErrCodeMoveStoppedAtTarget   = "MOVE_STOPPED_AT_TARGET"
+	ErrCodeMoveNotFound          = "MOVE_NOT_FOUND"      // 404
+	ErrCodeMoveInProgress        = "MOVE_IN_PROGRESS"    // 409; the resource is being moved
+	ErrCodeMoveLimitReached      = "MOVE_LIMIT_REACHED"  // 429
+	ErrCodeMoveNotCancelable     = "MOVE_NOT_CANCELABLE" // 409
+	ErrCodeRegionUnchanged       = "REGION_UNCHANGED"    // 400
+
 	// Web Analytics.
 	ErrCodePlanDoesNotSupportWebAnalyticsPerformance = "PLAN_DOES_NOT_SUPPORT_WEB_ANALYTICS_PERFORMANCE" // 403
 	ErrCodePlanDoesNotSupportWebAnalyticsRequests    = "PLAN_DOES_NOT_SUPPORT_WEB_ANALYTICS_REQUESTS"    // 403

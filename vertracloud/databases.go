@@ -51,6 +51,8 @@ type DatabasesService interface {
 	Delete(ctx context.Context, id string, opts ...rest.RequestOpt) (string, error)
 
 	Credentials() DatabasesCredentialsService
+	// Moves reads the region moves of the database (routes /v1/databases/:id/moves*).
+	Moves() ResourceMovesService
 }
 
 func newDatabasesService(rc rest.Client) DatabasesService {
@@ -158,6 +160,9 @@ type DatabaseStatusInfo struct {
 	// RestoreJobID is set while a restore of the database is queued or
 	// running (follow it on SnapshotJobs.Get); nil otherwise.
 	RestoreJobID *string `json:"restore_job_id"`
+	// MoveJobID is set while a region move of the database is queued or
+	// running (follow it on Moves().Get); nil otherwise.
+	MoveJobID *string `json:"move_job_id"`
 }
 
 // DatabaseStatusShort is the response of GET /v1/databases/status.
@@ -172,6 +177,9 @@ type DatabaseStatusShort struct {
 	// RestoreJobID is set while a restore of the database is queued or
 	// running (follow it on SnapshotJobs.Get); nil otherwise.
 	RestoreJobID *string `json:"restore_job_id"`
+	// MoveJobID is set while a region move of the database is queued or
+	// running (follow it on Moves().Get); nil otherwise.
+	MoveJobID *string `json:"move_job_id"`
 }
 
 type DatabaseOperationResponse struct {

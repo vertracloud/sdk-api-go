@@ -99,6 +99,8 @@ type AppsService interface {
 	Files() AppsFilesService
 	Releases() AppsReleasesService
 	Analytics() AppsAnalyticsService
+	// Moves reads the region moves of the application (routes /v1/apps/:id/moves*).
+	Moves() ResourceMovesService
 }
 
 // ApplicationRealtimeParams are the optional parameters of AppsService.Realtime.
@@ -429,6 +431,9 @@ type ApplicationStatusInfo struct {
 	// RestoreJobID is set while a restore of the application is queued or
 	// running (follow it on SnapshotJobs.Get); nil otherwise.
 	RestoreJobID *string `json:"restore_job_id"`
+	// MoveJobID is set while a region move of the application is queued or
+	// running (follow it on Moves().Get); nil otherwise.
+	MoveJobID *string `json:"move_job_id"`
 }
 
 // ApplicationStatusShort is the response of GET /v1/apps/status.
@@ -448,6 +453,9 @@ type ApplicationStatusShort struct {
 	// RestoreJobID is set while a restore of the application is queued or
 	// running (follow it on SnapshotJobs.Get); nil otherwise.
 	RestoreJobID *string `json:"restore_job_id"`
+	// MoveJobID is set while a region move of the application is queued or
+	// running (follow it on Moves().Get); nil otherwise.
+	MoveJobID *string `json:"move_job_id"`
 }
 
 // MetricEventKind is what happened to an application or database between two

@@ -324,6 +324,25 @@ Before the job the API can refuse with `400 SNAPSHOT_EXCEEDS_STORAGE` (`vertracl
 
 Creating an app or a database from a snapshot (`SnapshotID`) answers `202` and returns `RestoreJobID`; the resource exists before the restore ends. If that job fails, an app made from a code snapshot is deleted, while a database and an app on a custom image are kept as they are (empty, or with what you wrote since), so check the job.
 
+### Region moves
+
+An application or database can be moved to another region from the dashboard. An API key only reads the moves: `Apps.Moves()` and `Databases.Moves()` give `List(ctx, id, &vertracloud.ResourceMovesParams{Limit: 5})` (most recent first, `Limit` from 1 to 20, API default 5) and `Get(ctx, id, moveID)`. While a move is queued or running, `Apps.Status` and `Databases.Status` carry its id in `MoveJobID` (nil otherwise).
+
+```go
+moves, err := client.Apps.Moves().List(ctx, appID, nil)
+if err != nil {
+	log.Fatal(err)
+}
+for _, m := range moves {
+	fmt.Println(m.ID, m.FromRegion, "->", m.ToRegion, m.Status, m.Phase)
+	if p := m.Progress; p != nil { // only while running
+		fmt.Printf("%.0f%%\n", p.Percent)
+	}
+}
+```
+
+`Status` is `ResourceMoveStatus*` (`queued`, `running`, `ready`, `rolled_back`, `failed`, `canceled`; `Status.Done()` tells when it ended) and `Phase` is `ResourceMovePhase*`. `Reason` is set when it ended `rolled_back` or `failed` (`ErrCodeMoveFailed`, `ErrCodeMoveTargetUnavailable`, `ErrCodeMoveStartFailed`, `ErrCodeMoveTimeout`, `ErrCodeMoveStoppedAtTarget`, or a `SNAPSHOT_*` code). `Result` is set when it is `ready`: the new `Address` of an application, or the new `Host` and `Port` of a database, plus your variables that still hold the old host (`ClientVariablesWithOldHost`) and the applications to restart (`AppsToRestart`). `FromRegion` equals `ToRegion` when our team moved the resource inside its region. A move of another resource is `404 MOVE_NOT_FOUND` (`ErrCodeMoveNotFound`). Previewing, starting and canceling a move are dashboard-only.
+
 ### Waiting for the first build
 
 `Apps.Create` returns right away with `Status` `ApplicationStatusBuilding`. Follow the build with `WaitUntilReady`, bounded by `ctx`:
@@ -562,11 +581,11 @@ Also available: `Get`, `Update`, `UpdateMany`, `Copy`, `Move`, `Delete`, `Stats`
 
 | Domain | Service | Routes |
 |---|---|---|
-| Apps | `client.Apps` (+ `.Deploys()`, `.Network()`, `.Envs()`, `.Files()`, `.Releases()`, `.Analytics()`) | 44 |
+| Apps | `client.Apps` (+ `.Deploys()`, `.Network()`, `.Envs()`, `.Files()`, `.Releases()`, `.Analytics()`, `.Moves()`) | 46 |
 | Images | `client.Images` | 13 |
 | Templates | `client.Templates` (+ `.Deploys()`, `.ShareLinks()`, `.Share()`, `.Updates()`) | 32 |
 | Stacks | `client.Stacks` (+ `.Members()`, `.Bindings()`, `.Snapshots()`) | 20 |
-| Databases | `client.Databases` (+ `.Credentials()`) | 14 |
+| Databases | `client.Databases` (+ `.Credentials()`, `.Moves()`) | 16 |
 | Snapshots | `client.Snapshots` | 5 |
 | Snapshot jobs | `client.SnapshotJobs` | 2 |
 | Account | `client.Account` (+ `.Sessions()`, `.Folders()`, `.Favorites()`) | 10 |
